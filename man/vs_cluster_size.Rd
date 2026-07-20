@@ -11,6 +11,8 @@ vs_cluster_size(
   fasta_input,
   centroids = NULL,
   otutabout = NULL,
+  uc = NULL,
+  clusters = NULL,
   size_column = FALSE,
   id = 0.97,
   strand = "plus",
@@ -39,6 +41,16 @@ returned as a FASTA object. See \emph{Details}.}
 output file in an OTU table format. If \code{NULL} (default), no output is
 written to a file. If \code{TRUE}, the output is returned as a tibble. See
 \emph{Details}.}
+
+\item{uc}{(Optional). A character string specifying the name of the output
+file in a uclust-like format. If \code{NULL} (default), no output is written
+to a file. If \code{TRUE}, the output is returned as a tibble. See
+\emph{Details}.}
+
+\item{clusters}{(Optional). Output each cluster to a separate FASTA file
+using the prefix string provided and a ticker (0, 1, 2, etc.) to construct
+the path and the filenames. Defaults to \code{NULL}, meaning no such files
+are created.}
 
 \item{size_column}{(Optional). If \code{TRUE}, a column with the size of each
 centroid is added to the centroid output tibble.}
@@ -133,10 +145,10 @@ The centroid of each cluster is the first sequence added to the cluster.
 object. FASTA objects are tibbles that contain the columns \code{Header} and
 \code{Sequence}, see \code{\link[microseq]{readFasta}}.
 
-If neither \code{centroids} nor \code{otutabout} is specified (default), the
-function returns the centroid sequences as a FASTA object with an additional
-column \code{otu_id}. This column contains the identifier extracted from each
-sequence header.
+If neither \code{centroids}, \code{otutabout}, nor \code{uc} is specified
+(default), the function returns the centroid sequences as a FASTA object with
+an additional column \code{otu_id}. This column contains the identifier
+extracted from each sequence header.
 
 If \code{centroids} is specified, centroid sequences are written to the
 specified file in FASTA format.
@@ -150,6 +162,13 @@ tab-separated abundances for that OTU in each sample. If \code{otutabout} is
 a character string, the output is written to the specified file. If
 \code{otutabout} is \code{TRUE}, the function returns the OTU table as a
 tibble, where the first column is named \code{otu_id} instead of "#OTU ID".
+
+\code{uc} gives the option to output the results in a uclust-like format.
+This is a tab-separated uclust-like format with 10 columns and 3 different
+types of entries (S, H or C). Each FASTA sequence i the input can either be a
+cluster centroid (S) or a hit (H) assigned to a cluster. Cluster records (C)
+summarize information (size, centroid label) for each cluster. See the '--uc'
+section in the \code{VSEARCH} manual for more information.
 
 \code{id} is a value between 0 and 1 that defines the minimum pairwise
 identity required for a sequence to be added to a cluster. A sequence is not

@@ -25,10 +25,11 @@ Useful links:
 
 }
 \author{
-\strong{Maintainer}: Cassandra Stamsaas \email{cassandra.hjortdahl@nmbu.no}
+\strong{Maintainer}: Cassandra Stamsaas \email{cassandra.stamsaas@nmbu.no}
 
 Authors:
 \itemize{
+  \item Cassandra Stamsaas \email{cassandra.stamsaas@nmbu.no}
   \item Lars Snipen \email{lars.snipen@nmbu.no}
   \item Torbjørn Rognes \email{torognes@ifi.uio.no}
   \item Hilde Vinje \email{hilde.vinje@nmbu.no}

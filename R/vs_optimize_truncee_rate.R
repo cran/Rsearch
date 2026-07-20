@@ -10,6 +10,9 @@
 #' reads), or a paired-end tibble of class \code{"pe_df"}. See \emph{Details}.
 #' @param reverse (Optional). A FASTQ file path or FASTQ tibble (reverse reads).
 #' Optional if \code{fastq_input} is a \code{"pe_df"} object.
+#' @param sample_size (Optional). Number of read pairs to randomly sample for
+#' the optimization process. Sampling speeds up the process on large datasets.
+#' Set to \code{NULL} to use all reads. Defaults to \code{10000}.
 #' @param minovlen (Optional). Minimum overlap between the merged reads. Must be
 #' at least 5. Defaults to \code{10}.
 #' @param truncee_rate_range (Optional). A numeric vector of \code{truncee_rate}
@@ -32,6 +35,8 @@
 #' be written when tables are used as input or output. Defaults to
 #' \code{NULL}, which resolves to the session-specific temporary directory
 #' (\code{tempdir()}).
+#' @param verbose (Optional). Logical. Controls verbosity of the function. If
+#' \code{TRUE}, a progress bar is displayed. Defaults to \code{TRUE}.
 #'
 #' @details
 #' The function uses \code{\link{vs_fastq_mergepairs}},
@@ -56,8 +61,8 @@
 #'   \item \code{truncee_rate_value}: Tested \code{truncee_rate} value.
 #'   \item \code{merged_read_pairs}: Count of merged read-pairs with a copy
 #'   number above \code{min_size} after dereplication.
-#'   \item \code{R1_length}: Average length of R1-reads after trimming.
-#'   \item \code{R2_length}: Average length of R2-reads after trimming.
+#'   \item \code{R1_length}: Mean length of R1-reads after trimming.
+#'   \item \code{R2_length}: Mean length of R2-reads after trimming.
 #' }
 #'
 #' The returned data frame has an attribute named \code{"plot"} containing a
@@ -98,6 +103,7 @@
 #'
 vs_optimize_truncee_rate <- function(fastq_input,
                                      reverse = NULL,
+                                     sample_size = 10000,
                                      minovlen = 10,
                                      truncee_rate_range = c(
                                        seq(0.002, 0.04,
@@ -107,7 +113,8 @@ vs_optimize_truncee_rate <- function(fastq_input,
                                      maxee_rate = 0.01,
                                      threads = 1,
                                      plot_title = TRUE,
-                                     tmpdir = NULL) {
+                                     tmpdir = NULL,
+                                     verbose = TRUE) {
 
   # Check if vsearch is available
   vsearch_executable <- options("Rsearch.vsearch_executable")[[1]]
@@ -124,6 +131,35 @@ vs_optimize_truncee_rate <- function(fastq_input,
     }
   }
 
+  # Sampling reads for faster optimization (if input is large)
+  if (is.character(fastq_input)) {
+    fastq_input <- microseq::readFastq(fastq_input)
+  }
+  if (is.character(reverse)) {
+    reverse <- microseq::readFastq(reverse)
+  }
+
+  num_total_reads <- nrow(fastq_input)
+  is_sampled <- FALSE
+
+  if (!is.null(sample_size) && num_total_reads > sample_size) {
+    if (verbose) {
+      message(paste0("Input has ", num_total_reads, " reads. Sampling ",
+                     sample_size, " pairs for optimization..."))
+    }
+
+    sample_indices <- sample(seq_len(num_total_reads), sample_size)
+
+    fastq_input <- fastq_input[sample_indices, ]
+    if (!is.null(reverse)) {
+      reverse <- reverse[sample_indices, ]
+    }
+    num_readpairs <- sample_size
+    is_sampled <- TRUE
+  } else {
+    num_readpairs <- num_total_reads
+  }
+
   # Create data frame for storing results
   res.df <- data.frame(
     truncee_rate_value = truncee_rate_range,
@@ -132,24 +168,23 @@ vs_optimize_truncee_rate <- function(fastq_input,
     R2_length = 0
   )
 
-  # Get the number of read pairs
-  if (!is.character(fastq_input)) {
-    num_readpairs <- nrow(fastq_input)
-  } else {
-    num_readpairs <- nrow(microseq::readFastq(fastq_input))
-  }
-
   # Setting up progress bar
-  pb = utils::txtProgressBar(min = 0,
-                             max = length(truncee_rate_range),
-                             initial = 0,
-                             style = 3)
+  pb <- NULL
+  if (verbose) {
+    pb = utils::txtProgressBar(min = 0,
+                               max = length(truncee_rate_range),
+                               initial = 0,
+                               style = 3)
+    on.exit(try(close(pb), silent = TRUE), add = TRUE)
+  }
 
   # Looping through truncee_rate values
   for (i in 1:length(truncee_rate_range)) {
 
     # Update progress bar
-    utils::setTxtProgressBar(pb, i)
+    if (!is.null(pb)){
+      utils::setTxtProgressBar(pb, i)
+    }
 
     # Trim R1 and R2 reads together
     trim_R1.df <- vs_fastx_trim_filt(fastx_input = fastq_input,
@@ -196,8 +231,6 @@ vs_optimize_truncee_rate <- function(fastq_input,
     res.df$R2_length[i] = round(mean(nchar(trim_R2.df$Sequence)), 2)
 
   }
-  # Close progress bar
-  close(pb)
 
   # Find optimal truncee_rate value from res.df
   optimal_truncee_rate <- res.df$truncee_rate_value[which.max(res.df$merged_read_pairs)]
@@ -226,7 +259,7 @@ vs_optimize_truncee_rate <- function(fastq_input,
                   color = "") +
     ggplot2::scale_color_manual(values = c("merged_read_pairs" = pal[2]),
                                 labels = c(
-                                  merged_read_pairs = "Number of merged read-pairs")) +
+                                  merged_read_pairs = paste0("Number of", "\n", "merged read-pairs"))) +
     ggplot2::theme_minimal() +
     # Remove x-axis because this is common with p2
     ggplot2::theme(text = ggplot2::element_text(face = "bold"),
@@ -246,8 +279,8 @@ vs_optimize_truncee_rate <- function(fastq_input,
                   color = "") +
     ggplot2::scale_color_manual(values = c("R1_length" = pal[3],
                                            "R2_length" = pal[4]),
-                                labels = c(R1_length = "Average R1 Length",
-                                           R2_length = "Average R2 Length"
+                                labels = c(R1_length = "Mean R1 Length",
+                                           R2_length = "Mean R2 Length"
                                 )) +
     ggplot2::theme_minimal() +
     ggplot2::theme(text = ggplot2::element_text(face = "bold"))
@@ -257,15 +290,9 @@ vs_optimize_truncee_rate <- function(fastq_input,
 
   # Create the main title
   if (plot_title) {
-    title <- paste(max(res.df$merged_read_pairs),
-                   "read-pairs merged with truncee rate:",
-                   optimal_truncee_rate,
-                   "(total:",
-                   num_readpairs,
-                   ", size >",
-                   min_size,
-                   ")"
-    )
+    sample_info <- if(is_sampled) paste0("sampled ", num_readpairs) else paste0("total ", num_readpairs)
+    title <- paste0(max(res.df$merged_read_pairs), " merged pairs at rate ",
+                    optimal_truncee_rate, " (", sample_info, ", size > ", min_size, ")")
   } else {
     title <- ""
   }

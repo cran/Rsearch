@@ -8,6 +8,7 @@
 vs_optimize_truncqual(
   fastq_input,
   reverse = NULL,
+  sample_size = 10000,
   minovlen = 10,
   truncqual_range = 1:20,
   minlen = 1,
@@ -15,7 +16,8 @@ vs_optimize_truncqual(
   maxee_rate = 0.01,
   threads = 1,
   plot_title = TRUE,
-  tmpdir = NULL
+  tmpdir = NULL,
+  verbose = TRUE
 )
 }
 \arguments{
@@ -24,6 +26,10 @@ reads), or a paired-end tibble of class \code{"pe_df"}. See \emph{Details}.}
 
 \item{reverse}{(Optional). A FASTQ file path or FASTQ tibble (reverse reads).
 Optional if \code{fastq_input} is a \code{"pe_df"} object.}
+
+\item{sample_size}{(Optional). Number of read-pairs to randomly sample for
+the optimization process. Set to \code{NULL} to use all reads.
+Defaults to \code{10000}.}
 
 \item{minovlen}{(Optional). Minimum overlap between the merged reads. Must be
 at least 5. Defaults to \code{10}.}
@@ -52,6 +58,9 @@ be displayed in the plot. Set to \code{FALSE} for no title.}
 be written when tables are used as input or output. Defaults to
 \code{NULL}, which resolves to the session-specific temporary directory
 (\code{tempdir()}).}
+
+\item{verbose}{(Optional). Logical. Controls verbosity of the function. If
+\code{TRUE}, a progress bar is displayed. Defaults to \code{TRUE}.}
 }
 \value{
 A data frame with the following columns:
@@ -59,8 +68,8 @@ A data frame with the following columns:
   \item \code{truncqual_value}: Tested \code{truncqual} value.
   \item \code{merged_read_pairs}: Count of merged read-pairs with a copy
   number above \code{min_size} after dereplication.
-  \item \code{R1_length}: Average length of R1-reads after trimming.
-  \item \code{R2_length}: Average length of R2-reads after trimming.
+  \item \code{R1_length}: Mean length of R1-reads after trimming.
+  \item \code{R2_length}: Mean length of R2-reads after trimming.
 }
 
 The returned data frame has an attribute named \code{"plot"} containing a
