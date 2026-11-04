@@ -1,6 +1,6 @@
-045b37850ee00e272888908e50767a07 *DESCRIPTION
+6f1d7fa3bde4dd2c8768b213a4a4a2fa *DESCRIPTION
 551844aa4f81b1799def9b0eaaa68a5c *NAMESPACE
-ca2109d82ff93be202c8fa7c3b8b39c1 *NEWS.md
+69c0599223c66413fddb326710d4a8a6 *NEWS.md
 3ea6c0313e14f32ef3263df2b7ab80c0 *R/Rsearch-package.R
 ddf7ed34570ca0828ae85cbbf12987e9 *R/fastx_combine_files.R
 77d3c1166502794e3190058071caf44a *R/fastx_synchronize.R
@@ -9,7 +9,7 @@ ddf7ed34570ca0828ae85cbbf12987e9 *R/fastx_combine_files.R
 370cb9aabd87bd0d9004e37f55ec5d14 *R/plot_ee_rate_dist.R
 895c5c69c0a6fa0e8539da4088c9d568 *R/plot_read_quality.R
 1e04ebae2909a263146ae1e83eb13462 *R/plot_size_dist.R
-67c492a3a0a1dd74d32c8aece93db5bd *R/rsearch_obj.R
+72dc5f6d8fb98534c17cc71ff40ea9dc *R/rsearch_obj.R
 a0c1a77b94ba942aac3bec7f9e58d270 *R/taxonomy_tree.R
 60b28c60db71e235c664a838029b5156 *R/vs_alignment_classification.R
 294fec0451a386462c265b2d4e363445 *R/vs_cluster_size.R
@@ -30,7 +30,7 @@ a4909afc1958b19e6acccf32777e966a *R/vs_uchime_ref.R
 3f7f948593c51fdd0be227af3eb043d7 *R/vs_usearch_global.R
 e57a27501635f80ed9cf18354432b2d9 *R/vsearch.R
 44b7be47da367f9d98ec3e2f3f490770 *R/zzz.R
-23927bac8eab6718bd4ce131a67b9d1c *README.md
+a8252fee777aca719102c2dd8966d0e2 *README.md
 61a127d2d1f1c30e8b3fed87f9230bab *inst/CITATION
 1dd12aeee3d43a02e0fff797f9c542fe *inst/extdata/readcount_data.tsv
 417c00776453937fd27917db07b5eb3f *inst/extdata/sample_data.tsv
@@ -47,12 +47,12 @@ ca921a290a1b632954ca48ba8668eed1 *inst/extdata/small_R2.fq
 3f1c796a465b9b0fdfae2584d12729af *man/fastx_synchronize.Rd
 3d3c3ad7ce7c0472295e33f483be1e7f *man/figures/logo.png
 d0d3d54c49b072679d8391fb51a0a6d9 *man/make_sintax_db.Rd
-783121feb594c5195083fcf2c01bc835 *man/phyloseq2rsearch.Rd
+17f3ec8d40513c268417a4b0e49c5eee *man/phyloseq2rsearch.Rd
 d8b86f5833d68ec1b188ed470842aa5b *man/plot_base_quality.Rd
 c921b6c3faa9f384cc7abca57c302769 *man/plot_ee_rate_dist.Rd
 ef69b6d1cd33b4fa057f77589f9f9dda *man/plot_read_quality.Rd
 3e9846b7452ee42dc1380279484a11fa *man/plot_size_dist.Rd
-eb476e82d19a1ba666e218940a873027 *man/rsearch2phyloseq.Rd
+326816c98a883cda6fc513da86f2ede7 *man/rsearch2phyloseq.Rd
 588cbd5724d62f3814dd525b4e202b51 *man/rsearch_obj.Rd
 6ec9ab33880a9b5edc35b2214f96eb4f *man/set_vsearch_executable.Rd
 844bf255b1cd0dad6835a8b30074ae90 *man/taxonomy_distance.Rd
